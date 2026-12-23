@@ -1,8 +1,7 @@
 package com.example.tankhelper
 
-import android.Manifest
+import android.app.Activity
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -11,15 +10,10 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 
-class MainActivity : AppCompatActivity() {
-
+class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(48, 64, 48, 48)
@@ -38,11 +32,12 @@ class MainActivity : AppCompatActivity() {
         val permBtn = Button(this).apply {
             text = "Разрешить показ поверх окон"
             setOnClickListener {
-                val intent = Intent(
-                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    Uri.parse("package:$packageName")
+                startActivity(
+                    Intent(
+                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:$packageName")
+                    )
                 )
-                startActivity(intent)
             }
         }
         root.addView(permBtn)
@@ -56,7 +51,7 @@ class MainActivity : AppCompatActivity() {
 
         TankDB.tanks.forEach { tank ->
             val btn = Button(this).apply {
-                text = "${tank.name} (ур. ${tank.tier})"
+                text = "${tank.name} (${tank.tier})"
                 setOnClickListener { startOverlay(tank.id) }
             }
             root.addView(btn)
@@ -77,6 +72,6 @@ class MainActivity : AppCompatActivity() {
         }
         val intent = Intent(this, OverlayService::class.java)
         intent.putExtra("tank_id", tankId)
-        ContextCompat.startForegroundService(this, intent)
+        startService(intent)
     }
 }
