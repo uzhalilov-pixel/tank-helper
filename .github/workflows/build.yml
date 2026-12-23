@@ -23,8 +23,16 @@ jobs:
         with:
           gradle-version: '8.5'
 
+      - name: Diagnose
+        run: |
+          gradle --version
+          echo "=== Файлы проекта ==="
+          ls -la
+          echo "=== Файлы app ==="
+          ls -la app
+
       - name: Build debug APK
-        run: chmod +x gradlew 2>/dev/null; gradle assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
